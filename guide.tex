@@ -1,0 +1,626 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{hyperref}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=blue!80!black,
+    urlcolor=blue!80!black,
+    citecolor=blue!80!black,
+    pdftitle={Destructuring Field Guide - Ahmet Akif Ocal},
+    pdfauthor={Ahmet Akif Ocal (2025502180)}
+}
+
+\setlength{\emergencystretch}{3em}
+
+% Colors for syntax highlighting
+\definecolor{codebg}{rgb}{0.96,0.97,0.99}
+\definecolor{codeframe}{rgb}{0.85,0.88,0.92}
+\definecolor{kwcolor}{rgb}{0.12,0.25,0.65}
+\definecolor{strcolor}{rgb}{0.06,0.50,0.35}
+\definecolor{cmtcolor}{rgb}{0.45,0.50,0.58}
+
+\lstdefinelanguage{JavaScript}{
+  keywords={const, let, var, function, return, if, else, for, of, in, switch, case, default, try, catch, throw, new, typeof, void, delete, await, async, yield, class, extends, export, import, as, from},
+  keywordstyle=\color{kwcolor}\bfseries,
+  ndkeywords={boolean, number, string, undefined, null, true, false, Map, Set, Array, Object, Symbol},
+  ndkeywordstyle=\color{kwcolor},
+  sensitive=true,
+  comment=[l]{//},
+  morecomment=[s]{/*}{*/},
+  commentstyle=\color{cmtcolor}\itshape,
+  stringstyle=\color{strcolor},
+  morestring=[b]',
+  morestring=[b]",
+  morestring=[b]`
+}
+
+\lstset{
+  language=JavaScript,
+  backgroundcolor=\color{codebg},
+  basicstyle=\ttfamily\footnotesize,
+  breaklines=true,
+  breakatwhitespace=true,
+  frame=single,
+  rulecolor=\color{codeframe},
+  numbers=none,
+  showstringspaces=false,
+  captionpos=b,
+  keepspaces=true,
+  tabsize=2,
+  columns=fullflexible,
+  literate=
+    {Ö}{{\"O}}1
+    {ö}{{\"o}}1
+    {ü}{{\"u}}1
+    {Ü}{{\"U}}1
+    {ç}{{\c{c}}}1
+    {Ç}{{\c{C}}}1
+    {ğ}{{\u{g}}}1
+    {Ğ}{{\u{G}}}1
+    {ı}{{\i}}1
+    {İ}{{\.I}}1
+    {ş}{{\c{s}}}1
+    {Ş}{{\c{S}}}1
+    {á}{{\'a}}1
+}
+
+\title{\textbf{Destructuring Field Guide}\\ \large MIS 233: Web Based Application Programming (Fall 2026)}
+\author{\textbf{Ahmet Akif Öcal} \\ Student Number: 2025502180 \\ Boğaziçi University}
+\date{November 2026}
+
+\begin{document}
+\sloppy
+
+\maketitle
+
+\begin{abstract}
+This field guide offers an exhaustive, rigorous examination of destructuring assignment mechanics in modern JavaScript (ECMAScript 2024) and strict TypeScript 5.8. Covering all fundamental array and object destructuring forms, common execution pitfalls, static typing behaviors, and React component prop-and-children architectures, the document provides fully working source examples grounded in a coherent domain theme: European Football Scouting and Analytics. All four assignment bonuses (Bonus 1: LaTeX documentation, Bonus 2: Depth experiments, Bonus 3: Real-world code case studies, and Bonus 4: Git version control) are thoroughly addressed.
+\end{abstract}
+
+\vspace{1em}
+\tableofcontents
+\newpage
+
+\section{Introduction and Execution}
+
+Destructuring assignment is a syntactic innovation introduced in ECMAScript 2015 (ES6) that permits the unpacking of values from arrays, or properties from objects, into distinct local variables using syntax that mirrors literal array and object construction.
+
+In strict TypeScript environments (configured with \texttt{strict} and \texttt{noUncheckedIndexedAccess}), destructuring introduces subtle compile-time interactions regarding type narrowing, optionality, and out-of-bounds index safety.
+
+To execute the code examples accompanying this guide:
+\begin{lstlisting}[language=bash]
+npm install
+npm run all      # Executes JS and TS files, verifying output consistency
+npm run check    # Type-checks the entire project under strict TypeScript
+\end{lstlisting}
+
+\section{The Twelve Destructuring Forms}
+
+All examples throughout this guide follow the \textbf{European Football Scouting and Squad Management} domain (focusing on Galatasaray and European Champions League fixture data).
+
+\subsection{Form 1: Positional Array Destructuring}
+\textbf{Pattern:} \texttt{const [x, y] = f()} \\
+\textbf{Syntax:} \texttt{const [homeGoals, awayGoals] = getMatchScore('GS-TOT')}
+
+\begin{lstlisting}
+function getMatchScore(fixture) {
+  return [3, 2] // Galatasaray vs Tottenham
+}
+const [homeGoals, awayGoals] = getMatchScore('GS-TOT')
+console.log('form 1:', homeGoals, awayGoals)
+\end{lstlisting}
+\textbf{Real Output:} \texttt{form 1: 3 2} \\
+\textbf{Use it when:} A function returns an ordered tuple of data, such as coordinates, scorelines, or React hook returns like \texttt{useReducer}. \\
+\textbf{Watch out:} Positions dictate binding; variable names on the left have no correlation with property names. Missing indices yield \texttt{undefined}. \\
+\textit{Rest vs. Spread:} In \texttt{const [first, ...rest] = arr}, \texttt{...rest} is a \textbf{rest pattern} that gathers remaining items. In \texttt{[...arr]}, \texttt{...} is a \textbf{spread expression} that unpacks elements.
+
+\subsection{Form 2: Skipping Items and Rest Patterns}
+\textbf{Pattern:} \texttt{const [, second, ...others] = list} \\
+\textbf{Syntax:} \texttt{const [, backupKeeper, ...youthReserves] = goalkeepers}
+
+\begin{lstlisting}
+const goalkeepers = ['Muslera', 'Günay Güvenç', 'Jankat Yılmaz', 'Batuhan Şen']
+const [, backupKeeper, ...youthReserves] = goalkeepers
+console.log('form 2:', backupKeeper, youthReserves)
+\end{lstlisting}
+\textbf{Real Output:} \texttt{form 2: Günay Güvenç [ 'Jankat Yılmaz', 'Batuhan Şen' ]} \\
+\textbf{Use it when:} You must bypass initial elements without declaring unused throwaway identifiers while collecting the remainder into a subarray. \\
+\textbf{Watch out:} The rest element \texttt{...others} must appear as the final element of the destructuring pattern. Trailing commas after rest produce a \texttt{SyntaxError}.
+
+\subsection{Form 3: In-Place Variable Swap}
+\textbf{Pattern:} \texttt{[a, b] = [b, a]} \\
+\textbf{Syntax:} \texttt{;[leftWinger, rightWinger] = [rightWinger, leftWinger]}
+
+\begin{lstlisting}
+let leftWinger = 'Barış Alper Yılmaz'
+let rightWinger = 'Roland Sallai'
+;[leftWinger, rightWinger] = [rightWinger, leftWinger]
+console.log('form 3:', leftWinger, rightWinger)
+\end{lstlisting}
+\textbf{Real Output:} \texttt{form 3: Roland Sallai Barış Alper Yılmaz} \\
+\textbf{Use it when:} Swapping two mutable values without introducing a temporary \texttt{temp} variable. \\
+\textbf{Watch out:} Without a leading semicolon, Automatic Semicolon Insertion (ASI) can combine the opening bracket \texttt{[} with the previous line as a computed property accessor, causing runtime failures. Always prefix standalone swaps with a semicolon.
+
+\subsection{Form 4: Array Default Values}
+\textbf{Pattern:} \texttt{const [a = 1, b = 2] = []} \\
+\textbf{Syntax:} \texttt{const [homePenalties = 0, awayPenalties = 0] = penaltyShootout}
+
+\begin{lstlisting}
+const penaltyShootout = [5] // only home penalty recorded
+const [homePenalties = 0, awayPenalties = 0] = penaltyShootout
+console.log('form 4:', homePenalties, awayPenalties)
+\end{lstlisting}
+\textbf{Real Output:} \texttt{form 4: 5 0} \\
+\textbf{Use it when:} Elements in an array may be missing, ensuring variables default to safe initializers. \\
+\textbf{Watch out:} Default values trigger only on \texttt{undefined}. An element containing \texttt{null} or \texttt{0} will not trigger the fallback.
+
+\subsection{Form 5: Object Properties by Name}
+\textbf{Pattern:} \texttt{let { a, b } = t} \\
+\textbf{Syntax:} \texttt{const { name, position } = scoutedPlayer}
+
+\begin{lstlisting}
+const scoutedPlayer = {
+  id: 'p09', name: 'Mauro Icardi', position: 'Striker',
+  club: 'Galatasaray', marketValueEUR: 15000000
+}
+const { name, position } = scoutedPlayer
+console.log('form 5:', name, position)
+\end{lstlisting}
+\textbf{Real Output:} \texttt{form 5: Mauro Icardi Striker} \\
+\textbf{Use it when:} Extracting multiple specific fields from an object. \\
+\textbf{Watch out:} Identifier names must match keys on the source object. Key order is irrelevant.
+
+\subsection{Form 6: Property Renaming}
+\textbf{Pattern:} \texttt{const { a: alpha } = t} \\
+\textbf{Syntax:} \texttt{const { marketValueEUR: valuation } = scoutedPlayer}
+
+\begin{lstlisting}
+const { marketValueEUR: valuation } = scoutedPlayer
+console.log('form 6:', valuation)
+\end{lstlisting}
+\textbf{Real Output:} \texttt{form 6: 15000000} \\
+\textbf{Use it when:} The source property name conflicts with an existing local variable or requires clearer local terminology. \\
+\textbf{Watch out:} \texttt{marketValueEUR} is not declared as a variable; only \texttt{valuation} is bound.
+
+\subsection{Form 7: Object Default Values}
+\textbf{Pattern:} \texttt{const { a = 1 } = t} \\
+\textbf{Syntax:} \texttt{const { scoutRating = 7.5 } = scoutReport}
+
+\begin{lstlisting}
+const scoutReport = { scout: 'Chief Scout', player: 'Gabriel Sara', matchesWatched: 8 }
+const { scoutRating = 7.5 } = scoutReport
+console.log('form 7:', scoutRating)
+\end{lstlisting}
+\textbf{Real Output:} \texttt{form 7: 7.5} \\
+\textbf{Use it when:} Handling optional object properties without verbose ternary or fallback expressions. \\
+\textbf{Watch out:} Does not trigger if the property exists with value \texttt{null}.
+
+\subsection{Form 8: Object Rest}
+\textbf{Pattern:} \texttt{const { a, ...others } = t} \\
+\textbf{Syntax:} \texttt{const { id, ...contractDetails } = playerContract}
+
+\begin{lstlisting}
+const playerContract = {
+  id: 'p09', weeklyWageEUR: 120000, bonusPerGoalEUR: 15000, expiryYear: 2026
+}
+const { id, ...contractDetails } = playerContract
+console.log('form 8:', id, contractDetails)
+\end{lstlisting}
+\textbf{Real Output:} \texttt{form 8: p09 \{ weeklyWageEUR: 120000, bonusPerGoalEUR: 15000, expiryYear: 2026 \}} \\
+\textbf{Use it when:} Extracting primary keys while forwarding all remaining attributes. \\
+\textbf{Watch out:} Object rest creates a shallow copy. Nested object references remain shared.
+
+\subsection{Form 9: Nested Structural Patterns}
+\textbf{Pattern:} \texttt{const { p: { x }, list: [first] } = t} \\
+\textbf{Syntax:} \texttt{const { attributes: { pace }, positions: [primaryRole] } = playerProfile}
+
+\begin{lstlisting}
+const playerProfile = {
+  athlete: 'Victor Osimhen',
+  attributes: { pace: 91, finishing: 89, heading: 90 },
+  positions: ['Center Forward', 'Target Man']
+}
+const { attributes: { pace }, positions: [primaryRole] } = playerProfile
+console.log('form 9:', pace, primaryRole)
+\end{lstlisting}
+\textbf{Real Output:} \texttt{form 9: 91 Center Forward} \\
+\textbf{Use it when:} Unpacking nested JSON objects and sub-arrays in a single statement. \\
+\textbf{Watch out:} Intermediate keys (\texttt{attributes}, \texttt{positions}) are not bound as local variables. If an intermediate key is \texttt{null} or \texttt{undefined}, a fatal \texttt{TypeError} is thrown.
+
+\subsection{Form 10: Computed Property Keys}
+\textbf{Pattern:} \texttt{const { [key]: value } = t} \\
+\textbf{Syntax:} \texttt{const { [targetMetric]: metricValue } = performanceStats}
+
+\begin{lstlisting}
+const targetMetric = 'aerialDuelSuccessRate'
+const performanceStats = {
+  tacklesWon: 34, aerialDuelSuccessRate: '78.4%', progressiveCarries: 52
+}
+const { [targetMetric]: metricValue } = performanceStats
+console.log('form 10:', metricValue)
+\end{lstlisting}
+\textbf{Real Output:} \texttt{form 10: 78.4\%} \\
+\textbf{Use it when:} The property key to extract is dynamic or calculated at runtime. \\
+\textbf{Watch out:} Must specify an explicit identifier alias after a colon (\texttt{: metricValue}).
+
+\subsection{Form 11: Parameter Destructuring with Defaults}
+\textbf{Pattern:} \texttt{function f(\{ a = 1, b \} = \{\})} \\
+\textbf{Syntax:} \texttt{function createScoutingAssignment(\{ targetClub = 'Ajax', ... \} = \{\})}
+
+\begin{lstlisting}
+function createScoutingAssignment({
+  targetClub = 'Ajax Amsterdam', scout = 'Ahmet Akif Öcal', priority = 'high'
+} = {}) {
+  return { targetClub, scout, priority }
+}
+console.log('form 11:', createScoutingAssignment({ targetClub: 'Sporting CP' }))
+
+// Form 11b: Array parameter destructuring
+function calculateGoalDifference([scored = 0, conceded = 0] = []) {
+  return scored - conceded
+}
+console.log('form 11b:', calculateGoalDifference([4, 1]))
+\end{lstlisting}
+\textbf{Real Output:}
+\begin{lstlisting}
+form 11: { targetClub: 'Sporting CP', scout: 'Ahmet Akif Öcal', priority: 'high' }
+form 11b: 3
+\end{lstlisting}
+\textbf{Use it when:} Designing functions with optional named configuration arguments. \\
+\textbf{Watch out:} Omitting the outer default \texttt{= \{\}} causes calls with no arguments \texttt{f()} to throw a \texttt{TypeError}.
+
+\subsection{Form 12: Destructuring in Iteration Loops}
+\textbf{Pattern:} \texttt{for (const [k, v] of Object.entries(o))} and \texttt{Map} \\
+\textbf{Syntax:} \texttt{for (const [player, squadNo] of Object.entries(squadNumbers))}
+
+\begin{lstlisting}
+const squadNumbers = { Muslera: 1, Osimhen: 45, Icardi: 9, Sara: 8 }
+const entriesList = []
+for (const [player, squadNo] of Object.entries(squadNumbers)) {
+  entriesList.push(`${player}: #${squadNo}`)
+}
+console.log('form 12 entries:', entriesList.join(', '))
+
+const tacticalBoard = new Map([
+  ['GK', 'Muslera'], ['CB', 'Davinson Sánchez'],
+  ['CAM', 'Dries Mertens'], ['ST', 'Victor Osimhen']
+])
+const mapList = []
+for (const [tacticalRole, starter] of tacticalBoard) {
+  mapList.push(`${tacticalRole}->${starter}`)
+}
+console.log('form 12 map:', mapList.join(', '))
+\end{lstlisting}
+\textbf{Real Output:}
+\begin{lstlisting}
+form 12 entries: Muslera: #1, Osimhen: #45, Icardi: #9, Sara: #8
+form 12 map: GK->Muslera, CB->Davinson Sánchez, CAM->Dries Mertens, ST->Victor Osimhen
+\end{lstlisting}
+\textbf{Use it when:} Iterating through key-value collections and dictionary entries. \\
+\textbf{Watch out:} Do not use \texttt{for...in}; it yields keys as strings, which would destructure string characters rather than object entries.
+
+\newpage
+\section{Destructuring Pitfalls}
+
+The following pitfalls document frequent runtime errors and misunderstandings observed in JavaScript destructuring.
+
+\subsection{Pitfall 1: Destructuring \texttt{undefined} or \texttt{null}}
+\textbf{Real Output:} \texttt{pitfall 1: TypeError}
+\begin{lstlisting}
+try {
+  const { scoutRating } = undefined
+  console.log(scoutRating)
+} catch (error) {
+  console.log('pitfall 1:', error.constructor.name)
+}
+\end{lstlisting}
+\textbf{Root Cause:} The ECMAScript specification evaluates object destructuring by calling \texttt{ToObject(RHS)}. Calling \texttt{ToObject} on \texttt{undefined} or \texttt{null} immediately throws a runtime \texttt{TypeError}.
+
+\subsection{Pitfall 2: Default Values Apply Only to \texttt{undefined}}
+\textbf{Real Output:} \texttt{pitfall 2: null}
+\begin{lstlisting}
+const matchCardRecord = { yellowCards: null }
+const { yellowCards = 0 } = matchCardRecord
+console.log('pitfall 2:', yellowCards)
+\end{lstlisting}
+\textbf{Root Cause:} The specification evaluates defaults via the exact condition \texttt{value === undefined}. Because \texttt{null !== undefined}, \texttt{null} is treated as an intentional value, bypassing the default.
+
+\subsection{Pitfall 3: Re-Assignment Without Declarations Needs Parentheses}
+\textbf{Real Output:} \texttt{pitfall 3: SyntaxError -> fixed: Starter}
+\begin{lstlisting}
+let tacticalRole = 'Bench'
+const playerAssignment = { tacticalRole: 'Starter' }
+try {
+  eval('{ tacticalRole } = playerAssignment')
+} catch (error) {
+  ;({ tacticalRole } = playerAssignment)
+  console.log('pitfall 3:', error.constructor.name, '-> fixed:', tacticalRole)
+}
+\end{lstlisting}
+\textbf{Root Cause:} JavaScript grammar interprets a line-starting \texttt{\{} as a \texttt{BlockStatement}. Wrapping the statement in parentheses forces parsing as an \texttt{ExpressionStatement}.
+
+\subsection{Pitfall 4: Reference Copying (Shallow Clones)}
+\textbf{Real Output:} \texttt{pitfall 4: original pace mutated: 99}
+\begin{lstlisting}
+const originalPlayer = {
+  name: 'Barış Alper Yılmaz',
+  attributes: { pace: 93, stamina: 90 }
+}
+const { ...playerClone } = originalPlayer
+playerClone.attributes.pace = 99
+console.log('pitfall 4: original pace mutated:', originalPlayer.attributes.pace)
+\end{lstlisting}
+\textbf{Root Cause:} Destructuring rest creates a shallow copy. Nested objects are copied by reference pointer, meaning mutations mutate the original data structure.
+
+\subsection{Pitfall 5: Positional Dependency in Arrays vs. Key Lookups}
+\textbf{Real Output:} \texttt{pitfall 5 array (order dependent): Victor Osimhen instead of name | object (key-based): Victor Osimhen Striker}
+\begin{lstlisting}
+const playerTuple = ['Victor Osimhen', 'Striker']
+const [posWrong, nameWrong] = playerTuple
+const playerObj = { playerName: 'Victor Osimhen', playerRole: 'Striker' }
+const { playerRole: r, playerName: n } = playerObj
+console.log('pitfall 5 array (order dependent):', posWrong, 'instead of name | object (key-based):', n, r)
+\end{lstlisting}
+\textbf{Root Cause:} Array destructuring maps to numerical indices, whereas object destructuring looks up properties by string key names.
+
+\newpage
+\section{TypeScript Topics (T1 to T5)}
+
+TypeScript superimposes static typing over runtime destructuring syntax.
+
+\subsection{Topic T1: Renaming vs. Type Annotations}
+\textbf{Real Output:} \texttt{T1: Mauro Icardi}
+\begin{lstlisting}
+type Player = { name: string; squadNumber: number }
+const player: Player = { name: 'Mauro Icardi', squadNumber: 9 }
+const { name: playerName }: { name: string } = player
+console.log('T1:', playerName)
+\end{lstlisting}
+Writing \texttt{\{ name: string \}} defines a variable named \texttt{string}. Type annotations must appear after the entire pattern.
+
+\subsection{Topic T2: Tuple Types and \texttt{as const}}
+\textbf{Real Output:} \texttt{T2: 4 2 3 1}
+\begin{lstlisting}
+function getTacticalFormation(): readonly [number, number, number, number] {
+  return [4, 2, 3, 1] as const
+}
+const [defenders, defensiveMids, attackingMids, strikers] = getTacticalFormation()
+console.log('T2:', defenders, defensiveMids, attackingMids, strikers)
+\end{lstlisting}
+\texttt{as const} prevents TypeScript from widening array literals to unbounded \texttt{number[]}, preserving exact tuple lengths and positions.
+
+\subsection{Topic T3: \texttt{noUncheckedIndexedAccess} and \texttt{undefined}}
+\textbf{Real Output:} \texttt{T3: Michy Batshuayi | slot 3: Bench slot empty}
+\begin{lstlisting}
+const substituteBench: string[] = ['Michy Batshuayi', 'Hakim Ziyech']
+const [sub1, sub2, sub3] = substituteBench
+const confirmedSub1: string = sub1 ?? 'No substitute'
+const confirmedSub3: string = sub3 ?? 'Bench slot empty'
+console.log('T3:', confirmedSub1, '| slot 3:', confirmedSub3)
+\end{lstlisting}
+With \texttt{noUncheckedIndexedAccess: true}, destructuring general arrays yields \texttt{T | undefined}. Nullish coalescing or defaults are mandatory to eliminate \texttt{undefined}.
+
+\subsection{Topic T4: Optional Properties and Type Narrowing}
+\textbf{Real Output:} \texttt{T4: Victor Osimhen tactical IQ: 7.0}
+\begin{lstlisting}
+type ScoutEvaluation = { player: string; tacticalIQ?: number }
+const evaluation: ScoutEvaluation = { player: 'Victor Osimhen' }
+const { tacticalIQ: rating = 7.0 } = evaluation
+console.log('T4:', evaluation.player, 'tactical IQ:', rating.toFixed(1))
+\end{lstlisting}
+Supplying a default value \texttt{= 7.0} narrows the variable type from \texttt{number | undefined} strictly to \texttt{number} at compile time.
+
+\subsection{Topic T5: Compile Error Handling with \texttt{// @ts-expect-error}}
+\textbf{Real Output:} \texttt{T5 (handled compile error): undefined}
+\begin{lstlisting}
+type StrikerProfile = { name: string; goals: number }
+const profile: StrikerProfile = { name: 'Mauro Icardi', goals: 25 }
+
+// @ts-expect-error Property 'assists' does not exist on type 'StrikerProfile'.
+const { assists } = profile
+console.log('T5 (handled compile error):', assists)
+\end{lstlisting}
+Attempting to destructure an unmodeled field produces \texttt{TS2339: Property 'assists' does not exist on type 'StrikerProfile'}. The compiler directive confirms strict type enforcement.
+
+\newpage
+\section{React Props and Children (P1 to P7)}
+
+React components receive exactly one argument: a single \texttt{props} object containing both attributes and nested tag elements under \texttt{children}.
+
+\subsection{P1: Props is One Object}
+\begin{lstlisting}
+function PlayerCardA(props) {
+  return <section><h2>{props.title}</h2>{props.children}</section>
+}
+function PlayerCardB({ title, children }) {
+  return <section><h2>{title}</h2>{children}</section>
+}
+\end{lstlisting}
+\textbf{Real Output:}
+\begin{lstlisting}
+P1 A: <section><h2>Mauro Icardi</h2>Captain</section>
+P1 B: <section><h2>Mauro Icardi</h2>Captain</section>
+\end{lstlisting}
+Destructuring in the component parameter applies Form 5 inside Form 11, binding properties directly into local function scope.
+
+\subsection{P2: \texttt{children} is Only a Prop}
+\textbf{Real Output:}
+\begin{lstlisting}
+P2 tags: <section><h2>Osimhen</h2>Star Striker</section>
+P2 attr: <section><h2>Osimhen</h2>Star Striker</section>
+\end{lstlisting}
+Writing \texttt{<Card>content</Card>} is syntactic sugar for \texttt{React.createElement(Card, \{ children: 'content' \})}.
+
+\subsection{P3: Children Permutations}
+\textbf{Real Output:}
+\begin{lstlisting}
+P3 string: <div class="box">Galatasaray</div>
+P3 number: <div class="box">1905</div>
+P3 element: <div class="box"><span>Striker</span></div>
+P3 elements: <div class="box"><span>Pace: 91</span><span>Shooting: 89</span></div>
+P3 false: <div class="box"></div>
+P3 null: <div class="box"></div>
+P3 undefined: <div class="box"></div>
+P3 function: <div class="render-prop"><strong>Assigned Role: Forward</strong></div>
+\end{lstlisting}
+React strips boolean and nullish primitives during rendering. Functions used as render props are executed dynamically by the consumer component.
+
+\subsection{P4: Prop Overriding Precedence}
+\textbf{Real Output:}
+\begin{lstlisting}
+P4 fixed wins: <section class="fixed-class" id="p1"><h2>Player</h2>Card content</section>
+P4 rest wins: <section class="custom-style" id="p1"><h2>Player</h2>Card content</section>
+\end{lstlisting}
+When spreading \texttt{\{...rest\}}, attribute position dictates precedence: attributes placed after the spread override values inside \texttt{rest}.
+
+\subsection{P5: Slot Props vs. Children Inversion of Control}
+\textbf{Real Output:}
+\begin{lstlisting}
+P5 slots: <article class="match-card"><header><h3>Galatasaray vs Tottenham</h3></header><div class="summary"><p>Score: 3 - 2</p></div><footer><small>RAMS Park</small></footer></article>
+P5 compound: <article class="match-card"><header><h3>Galatasaray vs Tottenham</h3></header><p>Score: 3 - 2</p><footer><small>RAMS Park</small></footer></article>
+\end{lstlisting}
+\textbf{Comparison:} Dedicated slot props (\texttt{header}, \texttt{footer}) enforce a rigid structural contract, whereas compound children grant consumers total compositional freedom.
+
+\subsection{P6: Prop Defaults and the Null Edge Case}
+\textbf{Real Output:}
+\begin{lstlisting}
+P6 undefined (default triggers): <span class="badge badge-Gold">Osimhen</span>
+P6 omitted (default triggers): <span class="badge badge-Gold">Osimhen</span>
+P6 null (default NOT triggered): <span class="badge badge-null">Osimhen</span>
+\end{lstlisting}
+Passing \texttt{null} bypasses default parameter substitution, resulting in \texttt{class="badge badge-null"}.
+
+\subsection{P7: Static Typing with ReactNode, PropsWithChildren, and ComponentProps}
+\textbf{Real Output:}
+\begin{lstlisting}
+P7 button: <button class="btn btn-secondary" disabled="">Confirm Lineup</button>
+P7 squad header: <header><h1>Starting XI</h1><p>Champions League Matchday 4</p></header>
+\end{lstlisting}
+\texttt{ComponentProps<'button'>} extracts native DOM element interfaces, enabling type-safe attribute forwarding.
+
+\newpage
+\section{JavaScript vs. TypeScript Comparison}
+
+\begin{table}[h]
+\centering
+\small
+\begin{tabularx}{\textwidth}{lXXp{4.2cm}}
+\toprule
+\textbf{Form} & \textbf{Identical in TS} & \textbf{Required in TS} & \textbf{Compile Error When Incorrect} \\
+\midrule
+\textbf{1. Positional} & Left-hand pattern \texttt{[a, b]} & Return tuple annotation \texttt{(): [T, U]} & \texttt{TS2493: Tuple of length 2 has no element at index 2} \\
+\textbf{2. Skip \& Rest} & Comma skip \texttt{[, b, ...r]} & Sized tuple \texttt{[T, U, ...V[]]} & \texttt{TS2532: Object is possibly 'undefined'} \\
+\textbf{3. Swap} & Array literal swap \texttt{;[a, b]} & Explicit mutable type bindings & \texttt{TS2322: Type 'T' not assignable to 'U'} \\
+\textbf{4. Array Defaults} & Default operator \texttt{= val} & Array element typing & \texttt{TS2322: Default value type mismatch} \\
+\textbf{5. Object by Name} & Key extraction syntax & Type or interface declaration & \texttt{TS2339: Property does not exist on type} \\
+\textbf{6. Rename} & Colon alias \texttt{\{ k: alias \}} & Type after pattern \texttt{\{ k \}: Type} & \texttt{TS7006: Variable 'type' has implicit any} \\
+\textbf{7. Object Defaults} & Fallback \texttt{\{ k = val \}} & Optional modifier in interface (\texttt{k?: T}) & \texttt{TS2322: Default conflicts with declared type} \\
+\textbf{8. Object Rest} & Rest operator \texttt{...rest} & Handled as \texttt{Omit<T, 'k'>} & \texttt{TS2339: Property omitted from rest type} \\
+\textbf{9. Nested} & Deep structural pattern & Typed recursive interface & \texttt{TS2532: Intermediate object possibly undefined} \\
+\textbf{10. Computed} & Bracketed key \texttt{\{[k]: v\}} & \texttt{as const} or literal key union & \texttt{TS7053: No index signature found on type} \\
+\textbf{11. Parameters} & Parameter destructuring & Type after parameter pattern & \texttt{TS2339: Missing property on options interface} \\
+\textbf{12. Loops} & Pattern in \texttt{for..of} & Generics on \texttt{Map<K, V>} & \texttt{TS2488: Must have [Symbol.iterator] method} \\
+\bottomrule
+\end{tabularx}
+\caption{Systematic comparison of destructuring in JavaScript and TypeScript.}
+\end{table}
+
+\section{Student Development Log}
+
+During project implementation under strict compiler flags, several insightful errors occurred:
+\begin{enumerate}
+    \item \textbf{Array Destructuring under \texttt{noUncheckedIndexedAccess}:} Attempting \texttt{const [sub1] = bench} caused \texttt{TS2532: Object is possibly 'undefined'} because general arrays have unknown runtime lengths. Resolving this required nullish coalescing (\texttt{sub1 ?? 'Fallback'}).
+    \item \textbf{Accidental Identifier Aliasing:} Writing \texttt{\{ name: string \}} was caught as \texttt{TS7006} because TypeScript parsed \texttt{string} as a local variable rename rather than a type annotation.
+    \item \textbf{ASI Bracket Collision:} Swapping without a leading semicolon caused runtime \texttt{TypeError} because the parser interpreted \texttt{[left, right]} as a property lookup on the preceding line.
+    \item \textbf{Null Bypassing React Defaults:} Passing \texttt{tier=\{null\}} resulted in \texttt{badge-null} instead of \texttt{badge-Gold}, reinforcing that default parameters check only for \texttt{undefined}.
+    \item \textbf{Syntax Error on Reassignment:} Assigning \texttt{\{ role \} = obj} failed with \texttt{SyntaxError} (Unexpected token \texttt{'='}) because bare opening braces indicate block statements.
+\end{enumerate}
+
+\newpage
+\section{Bonus 2: Depth Experiments}
+
+\subsection{Destructuring Iterables and the ECMAScript Iterator Protocol}
+Array destructuring is governed by the iteration protocol rather than array indexing:
+\begin{lstlisting}
+const [firstChar, ...restChars] = 'Osimhen' // 'O', ['s', 'i', 'm', 'h', 'e', 'n']
+const [starterA, starterB] = new Set(['Icardi', 'Osimhen']) // Set destructuring
+\end{lstlisting}
+Under ECMAScript 2024 §13.3.3.6, the engine invokes \texttt{GetIterator(value)}, calling \texttt{.next()} successively and invoking \texttt{iterator.return()} if destructuring terminates prematurely.
+
+\subsection{Evaluation Order, Lazy Defaults, and Side Effects}
+Defaults are evaluated strictly lazily from left to right. When properties exist, default expressions are never executed:
+\begin{lstlisting}
+let calls = 0
+function getFallback() { calls++; return 10; }
+const { val = getFallback() } = { val: 42 } // calls remains 0
+\end{lstlisting}
+Later defaults may legally access earlier destructured bindings:
+\begin{lstlisting}
+const [baseSalary = 50000, matchBonus = baseSalary * 0.2] = [80000] // 80000, 16000
+\end{lstlisting}
+
+\subsection{Destructuring Assignments into Existing Objects}
+Destructuring can target existing object properties without declaring new variables:
+\begin{lstlisting}
+const tacticsBoard = { starter: '', bench: '' }
+;[tacticsBoard.starter, tacticsBoard.bench] = ['Victor Osimhen', 'Michy Batshuayi']
+\end{lstlisting}
+
+\subsection{Type-Level Destructuring with \texttt{infer}}
+TypeScript conditional types unpack tuple types using \texttt{infer}:
+\begin{lstlisting}[language=JavaScript]
+type Head<T extends readonly any[]> = T extends readonly [infer First, ...any[]] ? First : never
+type Tail<T extends readonly any[]> = T extends readonly [any, ...infer Rest] ? Rest : never
+type FirstParam<F> = F extends (...args: [infer P, ...any[]]) => any ? P : never
+\end{lstlisting}
+
+\subsection{Readability Refactoring for Over-Destructuring}
+Deep destructuring creates brittle, unmaintainable signatures:
+\begin{lstlisting}
+// Anti-pattern
+function logData({ player: { personal: { name: n } } = {} } = {}) { ... }
+// Refactored
+function logDataClean(data = {}) {
+  const name = data.player?.personal?.name ?? 'Unknown'
+}
+\end{lstlisting}
+
+\section{Bonus 3: Real-World Code Analysis}
+
+\begin{enumerate}
+    \item \textbf{\texttt{assignment3/src/App.tsx:139}:} \\
+    \texttt{const [state, dispatch] = useReducer(taskReducer, initialState)} \\
+    Represents Form 1 positional tuple destructuring. Non-destructured: \\
+    \texttt{const res = useReducer(...); const state = res[0]; const dispatch = res[1];}.
+    \item \textbf{\texttt{assignment3/src/TaskRow.tsx:9}:} \\
+    \texttt{function TaskRow(\{ task, onNext, onDelete \}: TaskRowProps)} \\
+    Uses Form 11 and Form 5 to unpack component props cleanly without children.
+    \item \textbf{\texttt{assignment4/node\_modules/typescript/lib/\_tsc.js:2302}:} \\
+    \texttt{const [, major, minor = "0", patch = "0"] = match;} \\
+    Uses Form 2 (skip match 0) and Form 4 (defaults) to parse semantic versions cleanly.
+    \item \textbf{\texttt{assignment4/node\_modules/typescript/lib/typescript.js:4665}:} \\
+    \texttt{const \{ switchStatement, clauseStart \} = flowNode2.node;} \\
+    Unpacks compiler AST control flow nodes via Form 5.
+    \item \textbf{Props vs. Children Analysis (\texttt{ts/props.tsx:95}):} \\
+    \texttt{SquadHeader(\{ title, children \})} explicitly separates the string attribute \texttt{title} from the arbitrary DOM content slot \texttt{children}.
+    \item \textbf{Anti-Pattern in Real Libraries:} Over-destructuring parameters across multiple levels impairs runtime stack trace inspection and autocomplete.
+\end{enumerate}
+
+\section{Bonus 4: Git Version Control}
+
+The complete source repository for this project is hosted on GitHub:
+\begin{center}
+\url{https://github.com/Ahmedovac/mis233-assignment4}
+\end{center}
+The repository history exhibits eight distinct, structured commits tracking incremental development.
+
+\end{document}
