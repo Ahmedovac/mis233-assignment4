@@ -1,0 +1,98 @@
+
+> destructuring-guide@0.0.0 all
+> npm run js && npm run ts
+
+
+> destructuring-guide@0.0.0 js
+> node js/arrays.mjs && node js/objects.mjs && node js/params.mjs && node js/pitfalls.mjs && tsx js/props.jsx
+
+form 1: 3 2
+form 2: Günay Güvenç [ 'Jankat Yılmaz', 'Batuhan Şen' ]
+form 3: Roland Sallai Barış Alper Yılmaz
+form 4: 5 0
+form 5: Mauro Icardi Striker
+form 6: 15000000
+form 7: 7.5
+form 8: p09 { weeklyWageEUR: 120000, bonusPerGoalEUR: 15000, expiryYear: 2026 }
+form 9: 91 Center Forward
+form 10: 78.4%
+form 11: {
+  targetClub: 'Sporting CP',
+  scout: 'Ahmet Akif Öcal',
+  priority: 'high'
+}
+form 11b: 3
+form 12 entries: Muslera: #1, Osimhen: #45, Icardi: #9, Sara: #8
+form 12 map: GK->Muslera, CB->Davinson Sánchez, CAM->Dries Mertens, ST->Victor Osimhen
+pitfall 1: TypeError
+pitfall 2: null
+pitfall 3: SyntaxError -> fixed: Starter
+pitfall 4: original pace mutated: 99
+pitfall 5 array (order dependent): Victor Osimhen instead of name | object (key-based): Victor Osimhen Striker
+P1 A: <section><h2>Mauro Icardi</h2>Captain</section>
+P1 B: <section><h2>Mauro Icardi</h2>Captain</section>
+P2 tags: <section><h2>Osimhen</h2>Star Striker</section>
+P2 attr: <section><h2>Osimhen</h2>Star Striker</section>
+P3 string: <div class="box">Galatasaray</div>
+P3 number: <div class="box">1905</div>
+P3 element: <div class="box"><span>Striker</span></div>
+P3 elements: <div class="box"><span>Pace: 91</span><span>Shooting: 89</span></div>
+P3 false: <div class="box"></div>
+P3 null: <div class="box"></div>
+P3 undefined: <div class="box"></div>
+P3 function: <div class="render-prop"><strong>Assigned Role: Forward</strong></div>
+P4 fixed wins: <section class="fixed-class" id="p1"><h2>Player</h2>Card content</section>
+P4 rest wins: <section class="custom-style" id="p1"><h2>Player</h2>Card content</section>
+P5 slots: <article class="match-card"><header><h3>Galatasaray vs Tottenham</h3></header><div class="summary"><p>Score: 3 - 2</p></div><footer><small>RAMS Park</small></footer></article>
+P5 compound: <article class="match-card"><header><h3>Galatasaray vs Tottenham</h3></header><p>Score: 3 - 2</p><footer><small>RAMS Park</small></footer></article>
+P6 undefined (default triggers): <span class="badge badge-Gold">Osimhen</span>
+P6 omitted (default triggers): <span class="badge badge-Gold">Osimhen</span>
+P6 null (default NOT triggered): <span class="badge badge-null">Osimhen</span>
+
+> destructuring-guide@0.0.0 ts
+> tsx ts/arrays.ts && tsx ts/objects.ts && tsx ts/params.ts && tsx ts/types.ts && tsx ts/props.tsx
+
+form 1: 3 2
+form 2: Günay Güvenç [ 'Jankat Yılmaz', 'Batuhan Şen' ]
+form 3: Roland Sallai Barış Alper Yılmaz
+form 4: 5 0
+form 5: Mauro Icardi Striker
+form 6: 15000000
+form 7: 7.5
+form 8: p09 { weeklyWageEUR: 120000, bonusPerGoalEUR: 15000, expiryYear: 2026 }
+form 9: 91 Center Forward
+form 10: 78.4%
+form 11: {
+  targetClub: 'Sporting CP',
+  scout: 'Ahmet Akif Öcal',
+  priority: 'high'
+}
+form 11b: 3
+form 12 entries: Muslera: #1, Osimhen: #45, Icardi: #9, Sara: #8
+form 12 map: GK->Muslera, CB->Davinson Sánchez, CAM->Dries Mertens, ST->Victor Osimhen
+T1: Mauro Icardi
+T2: 4 2 3 1
+T3: Michy Batshuayi | slot 3: Bench slot empty
+T4: Victor Osimhen tactical IQ: 7.0
+T5 (handled compile error): undefined
+P1 A: <section><h2>Mauro Icardi</h2>Captain</section>
+P1 B: <section><h2>Mauro Icardi</h2>Captain</section>
+P2 tags: <section><h2>Osimhen</h2>Star Striker</section>
+P2 attr: <section><h2>Osimhen</h2>Star Striker</section>
+P3 string: <div class="box">Galatasaray</div>
+P3 number: <div class="box">1905</div>
+P3 element: <div class="box"><span>Striker</span></div>
+P3 elements: <div class="box"><span>Pace: 91</span><span>Shooting: 89</span></div>
+P3 false: <div class="box"></div>
+P3 null: <div class="box"></div>
+P3 undefined: <div class="box"></div>
+P3 function: <div class="render-prop"><strong>Assigned Role: Forward</strong></div>
+P4 fixed wins: <section class="fixed-class" id="p1"><h2>Player</h2>Card content</section>
+P4 rest wins: <section class="custom-style" id="p1"><h2>Player</h2>Card content</section>
+P5 slots: <article class="match-card"><header><h3>Galatasaray vs Tottenham</h3></header><div class="summary"><p>Score: 3 - 2</p></div><footer><small>RAMS Park</small></footer></article>
+P5 compound: <article class="match-card"><header><h3>Galatasaray vs Tottenham</h3></header><p>Score: 3 - 2</p><footer><small>RAMS Park</small></footer></article>
+P6 undefined (default triggers): <span class="badge badge-Gold">Osimhen</span>
+P6 omitted (default triggers): <span class="badge badge-Gold">Osimhen</span>
+P6 null (default NOT triggered): <span class="badge badge-null">Osimhen</span>
+P7 button: <button class="btn btn-secondary" disabled="">Confirm Lineup</button>
+P7 squad header: <header><h1>Starting XI</h1><p>Champions League Matchday 4</p></header>
